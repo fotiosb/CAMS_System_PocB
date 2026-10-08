@@ -28,4 +28,9 @@ std::wstring toWide(std::string_view text)
     return out;
 }
 
+std::string pathText(const std::filesystem::path& path)
+{
+    return toUtf8(path.native());
+}
+
 } // namespace cams

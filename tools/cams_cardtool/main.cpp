@@ -18,10 +18,17 @@ void printUsage(std::ostream& out)
            "commands:\n"
            "  readers                 list readers and whether each holds a card\n"
            "  status [--reader R]     PIV applet, PIN tries left and the 9A certificate\n"
+           "  rootinit [--force]      create the root key and certificate in C:\\CAMS\\root\n"
+           "  issue --reader R --name \"<full name>\" --username U --password P --pin NEW\n"
+           "        [--current-pin 123456] [--clinic CLINIC-DEMO-01] [--replace]\n"
+           "                          generate a key on the card, certify it, change the PIN, record it\n"
+           "  selftest --reader R --pin PIN\n"
+           "                          check the card certificate and a fresh signature; PASS or FAIL\n"
            "\n"
            "options:\n"
-           "  --reader R              case-insensitive substring of the reader name\n"
-           "  --verbose               echo the log (including APDUs) to stderr\n";
+           "  --reader R              case-insensitive substring of the reader name; may be omitted\n"
+           "                          when exactly one reader holds a card\n"
+           "  --verbose               echo the log (including APDUs, PINs redacted) to stderr\n";
 }
 
 } // namespace
@@ -43,6 +50,9 @@ int wmain(int argc, wchar_t* argv[])
     try {
         if (command == "readers") return cardtool::runReaders(args, logger);
         if (command == "status") return cardtool::runStatus(args, logger);
+        if (command == "rootinit") return cardtool::runRootInit(args, logger);
+        if (command == "issue") return cardtool::runIssue(args, logger);
+        if (command == "selftest") return cardtool::runSelfTest(args, logger);
         throw cardtool::UsageError("unknown command '" + command + "'");
     } catch (const cardtool::UsageError& e) {
         std::cerr << "error: " << e.what() << "\n\n";

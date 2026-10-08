@@ -3,8 +3,10 @@
 // Minimal test harness: no third-party test framework is used in this project.
 
 #include "cams/bytes.h"
+#include "cams/random.h"
 
 #include <exception>
+#include <filesystem>
 #include <functional>
 #include <iostream>
 #include <sstream>
@@ -62,6 +64,28 @@ inline std::string where(const char* file, int line)
 {
     return std::string(file) + ":" + std::to_string(line) + ": ";
 }
+
+// A fresh directory under %TEMP%, removed with its contents on destruction.
+class TempDir {
+public:
+    TempDir()
+        : path_(std::filesystem::temp_directory_path() / ("cams-test-" + cams::toHex(cams::randomBytes(8))))
+    {
+        std::filesystem::create_directories(path_);
+    }
+    ~TempDir()
+    {
+        std::error_code ec;
+        std::filesystem::remove_all(path_, ec);
+    }
+    TempDir(const TempDir&) = delete;
+    TempDir& operator=(const TempDir&) = delete;
+
+    const std::filesystem::path& path() const { return path_; }
+
+private:
+    std::filesystem::path path_;
+};
 
 class Runner {
 public:

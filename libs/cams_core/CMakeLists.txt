@@ -1,28 +1,58 @@
 add_library(cams_core STATIC
+    include/cams/admin_key.h
     include/cams/apdu.h
     include/cams/bytes.h
+    include/cams/card_selftest.h
+    include/cams/crypto_cardcert.h
+    include/cams/crypto_hash.h
+    include/cams/crypto_key.h
+    include/cams/crypto_root.h
+    include/cams/crypto_verify.h
     include/cams/error.h
+    include/cams/file_io.h
+    include/cams/issuance.h
     include/cams/log.h
+    include/cams/mgmt_cipher.h
     include/cams/ossl.h
     include/cams/paths.h
     include/cams/pcsc.h
+    include/cams/pem.h
     include/cams/piv.h
+    include/cams/random.h
     include/cams/reader_select.h
+    include/cams/records.h
+    include/cams/root_store.h
     include/cams/text.h
     include/cams/tlv.h
     include/cams/x509_info.h
+    src/x509_build.h
+    src/admin_key.cpp
     src/apdu.cpp
     src/bytes.cpp
+    src/card_selftest.cpp
+    src/crypto_cardcert.cpp
+    src/crypto_hash.cpp
+    src/crypto_key.cpp
+    src/crypto_root.cpp
+    src/crypto_verify.cpp
     src/error.cpp
+    src/file_io.cpp
+    src/issuance.cpp
     src/log.cpp
+    src/mgmt_cipher.cpp
     src/ossl.cpp
     src/paths.cpp
     src/pcsc.cpp
+    src/pem.cpp
     src/piv.cpp
+    src/random.cpp
     src/reader_select.cpp
+    src/records.cpp
+    src/root_store.cpp
     src/text_win.cpp
     src/tlv.cpp
+    src/x509_build.cpp
     src/x509_info.cpp
 )
 target_include_directories(cams_core PUBLIC include)
-target_link_libraries(cams_core PUBLIC OpenSSL::Crypto winscard)
+target_link_libraries(cams_core PUBLIC OpenSSL::Crypto winscard PRIVATE Qt6::Core)
