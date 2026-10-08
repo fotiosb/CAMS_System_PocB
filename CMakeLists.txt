@@ -40,4 +40,5 @@ enable_testing()
 
 add_subdirectory(libs/cams_core)
 add_subdirectory(tools/cams_cardtool)
+add_subdirectory(apps/cams_datacenter)
 add_subdirectory(tests)

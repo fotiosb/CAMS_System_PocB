@@ -8,6 +8,7 @@ add_executable(core_tests
     test_piv_ops.cpp
     test_reader_select.cpp
     test_records.cpp
+    test_status.cpp
     test_tlv.cpp
     testing.h
 )

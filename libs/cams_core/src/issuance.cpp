@@ -118,7 +118,8 @@ IssueResult IssuanceService::issue(const IssueRequest& request, const ProgressFn
     const RecordStore store(layout_.cliniciansDir, layout_.certsDir);
     const std::optional<ClinicianRecord> previous = store.findActiveByUsername(request.username);
     if (previous && !request.replace) {
-        throw Error(std::format("username '{}' already has an active card (card ID {}); use --replace to supersede it",
+        throw Error(std::format("username '{}' already has an active card (card ID {}); use --replace (in the window: \"Replace the "
+                                "active card\") to supersede it",
                                 previous->username, previous->cardId));
     }
 

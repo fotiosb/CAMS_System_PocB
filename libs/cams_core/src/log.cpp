@@ -37,6 +37,12 @@ void Logger::setEcho(bool on)
     echo_ = on;
 }
 
+void Logger::setSink(LogSink sink)
+{
+    const std::lock_guard lock(mutex_);
+    sink_ = std::move(sink);
+}
+
 void Logger::log(LogLevel level, std::string_view component, std::string_view message)
 {
     std::string line = std::format("{} {} {} {}", isoUtcNow(), levelName(level), component, message);
@@ -46,6 +52,7 @@ void Logger::log(LogLevel level, std::string_view component, std::string_view me
 
     const std::lock_guard lock(mutex_);
     if (echo_) std::cerr << line << '\n';
+    if (sink_) sink_(line);
     std::ofstream out(file_, std::ios::app | std::ios::binary);
     if (out) {
         out << line << '\n';

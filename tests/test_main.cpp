@@ -8,6 +8,7 @@ void addReaderSelectTests(Runner& runner);
 void addPivOpsTests(Runner& runner);
 void addCryptoTests(Runner& runner);
 void addRecordsTests(Runner& runner);
+void addStatusTests(Runner& runner);
 } // namespace cams_test
 
 int main()
@@ -20,5 +21,6 @@ int main()
     cams_test::addPivOpsTests(runner);
     cams_test::addCryptoTests(runner);
     cams_test::addRecordsTests(runner);
+    cams_test::addStatusTests(runner);
     return runner.run();
 }

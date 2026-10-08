@@ -12,6 +12,20 @@ bool rootExists(const DataLayout& layout)
     return std::filesystem::exists(layout.rootKeyFile()) || std::filesystem::exists(layout.rootCertFile());
 }
 
+RootStatus rootStatus(const DataLayout& layout)
+{
+    RootStatus status;
+    status.present = rootExists(layout);
+    if (!status.present) return status;
+    try {
+        const RootCa root = loadRoot(layout);
+        status.certificate = summarizeCertificate(root.cert.get());
+    } catch (const Error& e) {
+        status.problem = e.what();
+    }
+    return status;
+}
+
 RootCa createRoot(const DataLayout& layout, bool force)
 {
     if (!force && rootExists(layout)) {

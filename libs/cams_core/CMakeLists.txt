@@ -3,6 +3,7 @@ add_library(cams_core STATIC
     include/cams/apdu.h
     include/cams/bytes.h
     include/cams/card_selftest.h
+    include/cams/card_status.h
     include/cams/crypto_cardcert.h
     include/cams/crypto_hash.h
     include/cams/crypto_key.h
@@ -30,6 +31,7 @@ add_library(cams_core STATIC
     src/apdu.cpp
     src/bytes.cpp
     src/card_selftest.cpp
+    src/card_status.cpp
     src/crypto_cardcert.cpp
     src/crypto_hash.cpp
     src/crypto_key.cpp
