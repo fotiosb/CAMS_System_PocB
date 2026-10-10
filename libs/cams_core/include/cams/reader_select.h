@@ -15,4 +15,7 @@ struct ReaderInfo {
 // Without a filter: the single reader that holds a card. Throws cams::Error otherwise.
 std::string selectReader(const std::vector<ReaderInfo>& readers, const std::optional<std::string>& filter);
 
+// As selectReader, except that a reader chosen by the filter need not hold a card.
+std::string findReader(const std::vector<ReaderInfo>& readers, const std::optional<std::string>& filter);
+
 } // namespace cams

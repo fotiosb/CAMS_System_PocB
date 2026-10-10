@@ -4,6 +4,7 @@
 #include "log_pane.h"
 #include "root_group.h"
 #include "task_runner.h"
+#include "verifier_group.h"
 
 #include "cams/log.h"
 #include "cams/paths.h"
@@ -27,10 +28,11 @@ MainWindow::MainWindow(cams::Logger& logger, QWidget* parent)
     auto* top = new QWidget(splitter);
     root_ = new RootGroup(layout, logger, *runner_, top);
     issue_ = new IssueGroup(layout, logger, *runner_, top);
+    verifier_ = new VerifierGroup(layout, logger, top);
     auto* topColumn = new QVBoxLayout(top);
     topColumn->addWidget(root_);
     topColumn->addWidget(issue_);
-    topColumn->addStretch(1);
+    topColumn->addWidget(verifier_, 1);
 
     auto* logBox = new QGroupBox(tr("Log"), splitter);
     auto* logColumn = new QVBoxLayout(logBox);
@@ -41,13 +43,14 @@ MainWindow::MainWindow(cams::Logger& logger, QWidget* parent)
     splitter->setStretchFactor(0, 0);
     splitter->setStretchFactor(1, 1);
     setCentralWidget(splitter);
-    resize(960, 900);
+    resize(960, 1000);
 
     connect(root_, &RootGroup::rootReadyChanged, issue_, &IssueGroup::setRootReady);
 
     logger.info("datacenter", "window started");
     root_->refresh();
     issue_->refreshReaders();
+    verifier_->start();
 }
 
 void MainWindow::closeEvent(QCloseEvent* event)

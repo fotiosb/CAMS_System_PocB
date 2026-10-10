@@ -24,6 +24,8 @@ void printUsage(std::ostream& out)
            "                          generate a key on the card, certify it, change the PIN, record it\n"
            "  selftest --reader R --pin PIN\n"
            "                          check the card certificate and a fresh signature; PASS or FAIL\n"
+           "  serve [--bind 127.0.0.1] [--port 5050]\n"
+           "                          run the login verifier until Ctrl+C\n"
            "\n"
            "options:\n"
            "  --reader R              case-insensitive substring of the reader name; may be omitted\n"
@@ -53,6 +55,7 @@ int wmain(int argc, wchar_t* argv[])
         if (command == "rootinit") return cardtool::runRootInit(args, logger);
         if (command == "issue") return cardtool::runIssue(args, logger);
         if (command == "selftest") return cardtool::runSelfTest(args, logger);
+        if (command == "serve") return cardtool::runServe(args, logger);
         throw cardtool::UsageError("unknown command '" + command + "'");
     } catch (const cardtool::UsageError& e) {
         std::cerr << "error: " << e.what() << "\n\n";

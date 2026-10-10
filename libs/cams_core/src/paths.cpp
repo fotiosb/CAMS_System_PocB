@@ -17,6 +17,11 @@ std::filesystem::path logFile()
     return DataLayout::standard().logFile();
 }
 
+std::filesystem::path stationLogFile()
+{
+    return std::filesystem::path(L"C:\\CAMS-Station\\log\\station.log");
+}
+
 } // namespace cams::paths
 
 namespace cams {

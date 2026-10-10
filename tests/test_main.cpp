@@ -1,5 +1,7 @@
 #include "testing.h"
 
+#include <QCoreApplication>
+
 namespace cams_test {
 void addTlvTests(Runner& runner);
 void addApduTests(Runner& runner);
@@ -9,10 +11,15 @@ void addPivOpsTests(Runner& runner);
 void addCryptoTests(Runner& runner);
 void addRecordsTests(Runner& runner);
 void addStatusTests(Runner& runner);
+void addProtoTests(Runner& runner);
+void addVerifierTests(Runner& runner);
+void addLoopbackTests(Runner& runner);
 } // namespace cams_test
 
-int main()
+int main(int argc, char* argv[])
 {
+    // Qt networking (verifier server, station client) needs an application object.
+    const QCoreApplication app(argc, argv);
     cams_test::Runner runner;
     cams_test::addTlvTests(runner);
     cams_test::addApduTests(runner);
@@ -22,5 +29,8 @@ int main()
     cams_test::addCryptoTests(runner);
     cams_test::addRecordsTests(runner);
     cams_test::addStatusTests(runner);
+    cams_test::addProtoTests(runner);
+    cams_test::addVerifierTests(runner);
+    cams_test::addLoopbackTests(runner);
     return runner.run();
 }

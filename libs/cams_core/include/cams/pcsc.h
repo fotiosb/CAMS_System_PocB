@@ -2,6 +2,7 @@
 
 #include "cams/apdu.h"
 #include "cams/bytes.h"
+#include "cams/error.h"
 #include "cams/reader_select.h"
 
 #ifdef _WIN32
@@ -16,6 +17,16 @@ namespace cams::pcsc {
 
 // "0x80100069 (card removed)"
 std::string errorText(LONG rc);
+
+// A PC/SC call failed; carries its return code.
+class PcscError : public Error {
+public:
+    PcscError(const std::string& message, LONG rc) : Error(message), rc_(rc) {}
+    LONG rc() const noexcept { return rc_; }
+
+private:
+    LONG rc_;
+};
 
 class Context {
 public:

@@ -13,6 +13,8 @@ qt_add_executable(cams_datacenter WIN32
     root_group.h
     task_runner.cpp
     task_runner.h
+    verifier_group.cpp
+    verifier_group.h
 )
 target_link_libraries(cams_datacenter PRIVATE cams_core Qt6::Widgets Qt6::Concurrent)
 cams_copy_libcrypto(cams_datacenter)

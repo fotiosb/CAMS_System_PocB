@@ -40,7 +40,7 @@ const char* errorName(LONG rc)
 
 void check(LONG rc, const char* function)
 {
-    if (rc != SCARD_S_SUCCESS) throw Error(std::format("{} failed: {}", function, errorText(rc)));
+    if (rc != SCARD_S_SUCCESS) throw PcscError(std::format("{} failed: {}", function, errorText(rc)), rc);
 }
 
 } // namespace

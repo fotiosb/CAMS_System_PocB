@@ -19,13 +19,18 @@ add_library(cams_core STATIC
     include/cams/pcsc.h
     include/cams/pem.h
     include/cams/piv.h
+    include/cams/proto.h
     include/cams/random.h
     include/cams/reader_select.h
     include/cams/records.h
     include/cams/root_store.h
+    include/cams/station.h
     include/cams/text.h
     include/cams/tlv.h
+    include/cams/verifier.h
+    include/cams/verifier_server.h
     include/cams/x509_info.h
+    src/datacenter_client.h
     src/x509_build.h
     src/admin_key.cpp
     src/apdu.cpp
@@ -37,6 +42,7 @@ add_library(cams_core STATIC
     src/crypto_key.cpp
     src/crypto_root.cpp
     src/crypto_verify.cpp
+    src/datacenter_client.cpp
     src/error.cpp
     src/file_io.cpp
     src/issuance.cpp
@@ -47,14 +53,18 @@ add_library(cams_core STATIC
     src/pcsc.cpp
     src/pem.cpp
     src/piv.cpp
+    src/proto.cpp
     src/random.cpp
     src/reader_select.cpp
     src/records.cpp
     src/root_store.cpp
+    src/station.cpp
     src/text_win.cpp
     src/tlv.cpp
+    src/verifier.cpp
+    src/verifier_server.cpp
     src/x509_build.cpp
     src/x509_info.cpp
 )
 target_include_directories(cams_core PUBLIC include)
-target_link_libraries(cams_core PUBLIC OpenSSL::Crypto winscard PRIVATE Qt6::Core)
+target_link_libraries(cams_core PUBLIC OpenSSL::Crypto winscard PRIVATE Qt6::Core Qt6::Network)

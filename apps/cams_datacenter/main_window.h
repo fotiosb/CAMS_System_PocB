@@ -11,8 +11,9 @@ namespace datacenter {
 class IssueGroup;
 class RootGroup;
 class TaskRunner;
+class VerifierGroup;
 
-// The Data Center window: trust root, card issuance and the log pane.
+// The Data Center window: trust root, card issuance, the login verifier and the log pane.
 class MainWindow : public QMainWindow {
     Q_OBJECT
 
@@ -26,6 +27,7 @@ private:
     TaskRunner* runner_;
     RootGroup* root_;
     IssueGroup* issue_;
+    VerifierGroup* verifier_;
 };
 
 } // namespace datacenter

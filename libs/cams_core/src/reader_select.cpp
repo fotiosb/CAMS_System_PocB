@@ -21,6 +21,15 @@ std::string joinNames(const std::vector<const ReaderInfo*>& readers)
 
 std::string selectReader(const std::vector<ReaderInfo>& readers, const std::optional<std::string>& filter)
 {
+    const std::string name = findReader(readers, filter);
+    for (const ReaderInfo& r : readers) {
+        if (r.name == name && !r.cardPresent) throw Error("no card in reader '" + name + "'");
+    }
+    return name;
+}
+
+std::string findReader(const std::vector<ReaderInfo>& readers, const std::optional<std::string>& filter)
+{
     if (readers.empty()) throw Error("no smart card readers found");
 
     std::vector<const ReaderInfo*> all;
@@ -34,7 +43,6 @@ std::string selectReader(const std::vector<ReaderInfo>& readers, const std::opti
         }
         if (matches.empty()) throw Error("no reader matches '" + *filter + "' (readers: " + joinNames(all) + ")");
         if (matches.size() > 1) throw Error("'" + *filter + "' matches more than one reader: " + joinNames(matches));
-        if (!matches.front()->cardPresent) throw Error("no card in reader '" + matches.front()->name + "'");
         return matches.front()->name;
     }
 

@@ -43,6 +43,14 @@ RootCa createRoot(const DataLayout& layout, bool force)
     return root;
 }
 
+ossl::X509Ptr loadRootCertificate(const DataLayout& layout)
+{
+    if (!std::filesystem::exists(layout.rootCertFile())) {
+        throw Error("no root certificate in " + pathText(layout.rootDir) + ": run rootinit first");
+    }
+    return certificateFromPem(readFile(layout.rootCertFile()));
+}
+
 RootCa loadRoot(const DataLayout& layout)
 {
     if (!std::filesystem::exists(layout.rootKeyFile()) || !std::filesystem::exists(layout.rootCertFile())) {

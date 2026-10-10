@@ -7,6 +7,8 @@ namespace cams::paths {
 std::filesystem::path dataRoot(); // C:\CAMS
 std::filesystem::path logFile();  // C:\CAMS\log\datacenter.log
 
+std::filesystem::path stationLogFile(); // C:\CAMS-Station\log\station.log
+
 } // namespace cams::paths
 
 namespace cams {

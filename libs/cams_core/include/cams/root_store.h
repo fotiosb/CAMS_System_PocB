@@ -24,6 +24,10 @@ RootStatus rootStatus(const DataLayout& layout);
 // Refuses (cams::Error) if either root file exists, unless `force`.
 RootCa createRoot(const DataLayout& layout, bool force);
 
+// Loads root-cert.pem only (no private key), for verification.
+// Throws cams::Error "... run rootinit first" if it is missing.
+ossl::X509Ptr loadRootCertificate(const DataLayout& layout);
+
 // Loads the root and checks that key and certificate belong together.
 // Throws cams::Error "... run rootinit first" if the files are missing.
 RootCa loadRoot(const DataLayout& layout);

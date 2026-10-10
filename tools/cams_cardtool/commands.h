@@ -13,5 +13,6 @@ int runStatus(const std::vector<std::string>& args, cams::Logger& logger);
 int runRootInit(const std::vector<std::string>& args, cams::Logger& logger);
 int runIssue(const std::vector<std::string>& args, cams::Logger& logger);
 int runSelfTest(const std::vector<std::string>& args, cams::Logger& logger);
+int runServe(const std::vector<std::string>& args, cams::Logger& logger);
 
 } // namespace cardtool
