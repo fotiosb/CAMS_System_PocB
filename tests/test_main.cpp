@@ -14,6 +14,8 @@ void addStatusTests(Runner& runner);
 void addProtoTests(Runner& runner);
 void addVerifierTests(Runner& runner);
 void addLoopbackTests(Runner& runner);
+void addStationTextTests(Runner& runner);
+void addStationSessionTests(Runner& runner);
 } // namespace cams_test
 
 int main(int argc, char* argv[])
@@ -32,5 +34,7 @@ int main(int argc, char* argv[])
     cams_test::addProtoTests(runner);
     cams_test::addVerifierTests(runner);
     cams_test::addLoopbackTests(runner);
+    cams_test::addStationTextTests(runner);
+    cams_test::addStationSessionTests(runner);
     return runner.run();
 }

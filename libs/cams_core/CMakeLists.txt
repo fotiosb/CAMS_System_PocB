@@ -17,6 +17,7 @@ add_library(cams_core STATIC
     include/cams/ossl.h
     include/cams/paths.h
     include/cams/pcsc.h
+    include/cams/pcsc_watch.h
     include/cams/pem.h
     include/cams/piv.h
     include/cams/proto.h
@@ -25,6 +26,8 @@ add_library(cams_core STATIC
     include/cams/records.h
     include/cams/root_store.h
     include/cams/station.h
+    include/cams/station_session.h
+    include/cams/station_text.h
     include/cams/text.h
     include/cams/tlv.h
     include/cams/verifier.h
@@ -51,6 +54,7 @@ add_library(cams_core STATIC
     src/ossl.cpp
     src/paths.cpp
     src/pcsc.cpp
+    src/pcsc_watch.cpp
     src/pem.cpp
     src/piv.cpp
     src/proto.cpp
@@ -59,6 +63,8 @@ add_library(cams_core STATIC
     src/records.cpp
     src/root_store.cpp
     src/station.cpp
+    src/station_session.cpp
+    src/station_text.cpp
     src/text_win.cpp
     src/tlv.cpp
     src/verifier.cpp

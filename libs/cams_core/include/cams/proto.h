@@ -33,6 +33,8 @@ inline constexpr char kPinBlocked[] = "pin_blocked";
 inline constexpr char kCardError[] = "card_error";
 // The PIN given is not 6 to 8 digits; nothing was sent to the card.
 inline constexpr char kInvalidPin[] = "invalid_pin";
+// The Data Center address typed at the station is malformed; nothing was sent to the card.
+inline constexpr char kInvalidAddress[] = "invalid_address";
 
 } // namespace cams::reason
 
