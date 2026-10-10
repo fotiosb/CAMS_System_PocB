@@ -1,8 +1,13 @@
-# CAMS Demo - Data Center (host build) - brief v2
+# CAMS Demo - brief v3.1
 
 ## 1. What this is
 
-A throwaway demonstrator used to secure funding. The Data Center issues clinician smart cards and verifies clinician logins. It runs on the Windows 10 host for now and will later be copied unchanged into a VMware VM.
+A throwaway demonstrator used to secure funding. It has two sides:
+
+- **Data Center**: issues clinician smart cards and verifies clinician logins. Programs: `cams_datacenter` (window) and `cams_cardtool` (command line).
+- **Clinician station**: where a clinician logs in with an issued card and its PIN. Programs: `cams_station` (window) and `cams_station_cli` (command line).
+
+Both sides run on the same Windows 10 host. The demonstration is the two windows, `cams_datacenter` and `cams_station`, open side by side at the same time. There is no deployment to other machines.
 
 The only security property implemented is this: card key pairs are generated on the card and the private key never leaves it. Everything else is deliberately insecure: plain files, plain TCP, the root private key as an unencrypted PEM file. Do not add security features that are not asked for.
 
@@ -12,12 +17,12 @@ The only security property implemented is this: card key pairs are generated on 
 - Talk only to the PIV applet, AID `A0 00 00 03 08 00 00 10 00 01 00`. Never select the card manager (`A0 00 00 01 51 00 00 00`) and never send GlobalPlatform commands (INSTALL, LOAD, DELETE, SET STATUS, PUT KEY, INITIALIZE UPDATE, EXTERNAL AUTHENTICATE). Never run `gp`, `gp.exe` or `gp.jar`.
 - Never send VERIFY with a PIN the user did not supply in the current request. Never retry a failed VERIFY. On SW `63 CX` stop and report X tries remaining. Never send RESET RETRY COUNTER (INS `2C`).
 - Card management key authentication: one attempt per operation; on failure stop and report.
-- You may run `cams_cardtool readers` and `cams_cardtool status` whenever useful, and `cams_cardtool serve` bound to 127.0.0.1 only. Run `rootinit`, `issue`, `selftest` and `login` only when the user explicitly asks, with the values the user gives.
+- You may run `cams_cardtool readers`, `cams_cardtool status`, `cams_station_cli readers`, and `cams_cardtool serve` bound to 127.0.0.1 only. Run `rootinit`, `issue`, `selftest` and `cams_station_cli login`, and perform logins through the `cams_station` window, only when the user explicitly asks, with the values the user gives.
 
 ### 2.2 Environment
 - No elevated commands, no system-wide installs, no registry, service or environment-variable changes.
 - Dependencies are fixed: Qt 6 qtbase modules only (Core, Gui, Widgets, Concurrent, Network), OpenSSL 3.5 (libcrypto), Windows SDK (winscard). Add nothing else. Never use Qt HTTP Server or any other Qt module that is not LGPL.
-- Runtime data lives in `C:\CAMS` and `C:\CAMS-backup` only. Never write keys, certificates or clinician records into the repository.
+- Data Center runtime data lives in `C:\CAMS` and `C:\CAMS-backup` only. Clinician station runtime data lives in `C:\CAMS-Station` only. Never write keys, certificates, clinician records or logs into the repository.
 
 ### 2.3 Workflow
 - One milestone at a time (section 12). Plan first, wait for approval, then implement.
@@ -27,8 +32,8 @@ The only security property implemented is this: card key pairs are generated on 
 ## 3. Environment
 - Windows 10 Enterprise 22H2 x64, Git Bash shell, MSVC 2022 (v143).
 - Already set: `CMAKE_PREFIX_PATH` (Qt 6 msvc2022_64), `OPENSSL_ROOT_DIR` = `C:\Program Files\OpenSSL-Win64` (OpenSSL 3.5). Qt `bin` is on PATH.
-- Readers: the Data Center uses the HID OMNIKEY CardMan 3121. The Lenovo USB Smartcard Keyboard reader is also attached and is reserved for the clinician side later. Get exact PC/SC names from `cams_cardtool readers`.
-- Cards: NXP J3R180 with PivApplet 0.9.0 installed. Defaults: PIN `123456`, PUK `12345678`, card management key (9B) `010203040506070801020304050607080102030405060708`. The management key algorithm was checked during card preparation and is recorded in `C:\CAMS\config\card-admin-key.txt` (section 9).
+- Readers: the Data Center uses the HID OMNIKEY CardMan 3121 (PC/SC name contains `OMNIKEY`). The clinician station uses the Lenovo USB Smartcard Keyboard reader (name contains `Lenovo`). Get exact names from `cams_cardtool readers`.
+- Cards: NXP J3R180 with PivApplet 0.9.0 installed. Defaults: PIN `123456`, PUK `12345678`, card management key (9B) `010203040506070801020304050607080102030405060708`, algorithm 3DES (`03`), confirmed on the cards. Issued cards have the PIN chosen at issuance.
 
 ## 4. Build
 - CMake >= 3.21 with `CMakePresets.json`:
@@ -43,25 +48,26 @@ The only security property implemented is this: card key pairs are generated on 
 
 ## 5. Layout
 ```
-cams-demo/
+CAMS-Demo/
   CLAUDE.md
   CMakeLists.txt
   CMakePresets.json
-  .gitignore                      build/, deploy/, .vs/, *.user
-  libs/cams_core/                 static library
+  .gitignore                      build/, .vs/, *.user
+  libs/cams_core/                 static library shared by all programs
     include/cams/*.h
     src/*.cpp
-  tools/cams_cardtool/            console tool
-  apps/cams_datacenter/           Qt Widgets GUI (M3, M4)
+  tools/cams_cardtool/            Data Center, command line
+  apps/cams_datacenter/           Data Center, window (M3, verifier panel in M4)
+  tools/cams_station_cli/         Clinician station, command line (M4)
+  apps/cams_station/              Clinician station, window (M5)
   tests/                          core_tests, registered with CTest
-  scripts/deploy.ps1              M5 only
 ```
 
 ## 6. Architecture
-- `cams_core` modules: `pcsc` (readers, connect, transactions, transmit), `apdu` (building, chaining, 61xx/6Cxx handling, logging), `tlv` (BER-TLV), `piv` (section 7 operations), `crypto` (section 8), `records` (section 9 files), `issuance` (section 11), `proto` and `verifier` (M4, section 12), `log`.
-- `pcsc`, `apdu`, `tlv` and `piv` use only the C++ standard library, winscard and OpenSSL (for the management key ciphers). They must stay portable to pcsclite later. `records`, `log`, `proto` and `verifier` may use Qt Core and Qt Network.
-- `cams_cardtool`: command-line front end over `cams_core`. Primary tool for development, for the first card, and (with `serve` and `login`) for testing the verifier.
-- `cams_datacenter`: GUI over the same services. Contains no logic of its own.
+- `cams_core` modules: `pcsc` (readers, card-presence monitoring, connect, transactions, transmit), `apdu` (building, chaining, 61xx/6Cxx handling, logging), `tlv` (BER-TLV), `piv` (section 7 operations), `crypto` (section 8), `records` (section 9 files), `issuance` (section 11), `proto` (M4, message types and framing), `verifier` (M4, `VerifierService`), `station` (M4, `LoginService`), `log`.
+- `pcsc`, `apdu`, `tlv` and `piv` use only the C++ standard library, winscard and OpenSSL. They must stay portable to pcsclite later. The other modules may use Qt Core and Qt Network.
+- Data Center programs use `issuance` and `verifier`. Clinician station programs use `station` and never touch `C:\CAMS`.
+- Windows contain no logic of their own; they call the core services.
 
 ## 7. ISO 7816 / PIV reference (NIST SP 800-73-4). Use exactly this.
 
@@ -140,6 +146,7 @@ OpenSSL 3.5, non-deprecated APIs only, every object owned through `std::unique_p
 - Randomness: `RAND_bytes`.
 
 ## 9. Files
+### 9.1 Data Center
 - Directories: `C:\CAMS\root\`, `C:\CAMS\clinicians\`, `C:\CAMS\certs\`, `C:\CAMS\config\`, `C:\CAMS\log\`, `C:\CAMS-backup\root\`. Create any that are missing.
 - `config\card-admin-key.txt`: one line, `<algorithm as two hex digits> <key as hex>`, for example `03 010203040506070801020304050607080102030405060708`. If the file is missing, create it with exactly that example line. Never overwrite an existing file.
 - `clinicians\<cardId>.json`, UTF-8, indented:
@@ -150,12 +157,20 @@ OpenSSL 3.5, non-deprecated APIs only, every object owned through `std::unique_p
     "status": "active" }
   ```
 - `certs\<cardId>.pem`: the card certificate.
-- `log\datacenter.log`: append one line per event: `<ISO-8601 UTC> <LEVEL> <component> <message>`.
+- `log\datacenter.log`: one line per event.
 - Username uniqueness: refuse issuance if an active record has the same username, unless `--replace`, which marks the old record `"superseded"`.
 
-## 10. cams_cardtool
-Reader selection for every card command: `--reader <case-insensitive substring>`. It is an error if it matches zero readers or more than one. If `--reader` is omitted and exactly one reader holds a card, use that reader.
+### 9.2 Clinician station
+- `C:\CAMS-Station\log\station.log`: one line per event. Create the directories if missing.
 
+### 9.3 Logging rules (both sides)
+- Line format: `<ISO-8601 UTC> <LEVEL> <component> <message>`.
+- Several programs may write the same log file at the same time. Open the file for each write with shared read and write access, and never let a logging failure abort an operation.
+
+## 10. Command-line programs
+Reader selection for every card command: `--reader <case-insensitive substring>`. It is an error if it matches zero readers or more than one. If `--reader` is omitted and exactly one reader holds a card, use that reader. Exit code 0 on success. On failure, a non-zero exit code and a one-line reason that includes any status word.
+
+### 10.1 cams_cardtool (Data Center)
 | Command | What it does |
 |---|---|
 | `readers` | List readers and whether each has a card present. |
@@ -163,14 +178,17 @@ Reader selection for every card command: `--reader <case-insensitive substring>`
 | `rootinit [--force]` | Create the root (section 8.1). |
 | `issue --reader R --name "<full name>" --username U --password P --pin NEW [--current-pin 123456] [--clinic CLINIC-DEMO-01] [--replace]` | Issue a card (section 11). |
 | `selftest --reader R --pin PIN` | Read the certificate, verify it against the root, sign a fresh 32-byte nonce on the card, verify the signature. Print PASS or FAIL. |
-| `serve [--bind 0.0.0.0] [--port 5050]` | M4. Run the verifier without the window until Ctrl+C. |
-| `login --reader R --pin PIN [--host 127.0.0.1] [--port 5050]` | M4. Act as the clinician station: full challenge and login against a running verifier, print the reply. |
+| `serve [--bind 127.0.0.1] [--port 5050]` | M4. Run the verifier without the window until Ctrl+C. |
 
-Exit code 0 on success. On failure, a non-zero exit code and a one-line reason that includes any status word.
+### 10.2 cams_station_cli (Clinician station, M4)
+| Command | What it does |
+|---|---|
+| `readers` | List readers and whether each has a card present. |
+| `login --reader R --pin PIN [--host 127.0.0.1] [--port 5050]` | Perform one login through `LoginService` and print the result: on success the clinician's name, username, clinic and card ID; on failure the reason code and, for a wrong PIN, the tries left. Exit 0 only on success. |
 
 ## 11. Issuance sequence (IssuanceService, one transaction)
 1. Load the root. Fail with "run rootinit first" if it is missing.
-2. Validate inputs: name, username and password non-empty; new PIN and current PIN 6 to 8 digits; username unique (section 9).
+2. Validate inputs: name, username and password non-empty; new PIN and current PIN 6 to 8 digits; username unique (section 9.1).
 3. Connect, begin the transaction, SELECT.
 4. PIN tries query. Abort if blocked.
 5. Card management key authentication.
@@ -186,60 +204,78 @@ Exit code 0 on success. On failure, a non-zero exit code and a one-line reason t
 If any step after step 8 fails, report exactly what is now on the card: a new key and certificate are present, and whether the PIN was changed.
 
 ## 12. Milestones
+M1 to M3 are complete. Do not change their behaviour unless a later milestone requires it.
 
-### M1: scaffold and card plumbing
-- CMake project and presets.
-- `cams_core`: `pcsc`, `apdu` (chaining, 61xx/6Cxx handling, logging), `tlv`.
-- `cams_cardtool`: `readers` and `status`.
-- `core_tests`: BER length encoding, TLV parsing, the chaining splitter, PIN padding.
+### M4: the verifier (Data Center) and the station's command line
 
-Done when: a clean Release build; tests pass; `readers` lists both readers; `status --reader OMNIKEY` on a prepared card shows PIN tries and certificate state.
-
-### M2: the first clinician card, from the command line
-- `crypto`, `records`, PIV operations 3 to 9 of section 7.4 (all three management key algorithms), `IssuanceService`.
-- `cams_cardtool`: `rootinit`, `issue`, `selftest`.
-- Tests added:
-  - EM construction
-  - management key authentication against known test vectors for 3DES and AES (encrypt and decrypt with the default key)
-  - a software round trip: a software RSA-2048 key; a certificate with the card profile, signed by a test root; a raw-RSA signature over an EM built by our code; verification by our verifier
-
-Done when: tests pass; the user runs `rootinit`, `issue` and `selftest` successfully on a card; `yubico-piv-tool -a read-certificate -s 9a` shows the issued certificate.
-
-### M3: the window
-`cams_datacenter`, one window:
-- Trust root group: status, and a "Create root" button.
-- Issue group:
-  - reader list with a Refresh button; preselect the reader whose name contains `OMNIKEY`
-  - card status
-  - fields for name, username, password, clinic, current PIN, new PIN and confirm PIN, with a 6-to-8-digit validator on the PINs
-  - an Issue button and a busy indicator
-- A read-only log pane, mirrored to the log file.
-
-Card work runs through QtConcurrent; the window is disabled while busy. A result dialog shows the card ID and file paths. No logic outside the core services.
-
-Done when: a card is issued from the window, with the same evidence as M2.
-
-### M4: the verifier
-Protocol: plain TCP, UTF-8, one JSON object per line in each direction. A connection may carry several request and reply pairs.
+**Protocol.** Plain TCP, UTF-8, one JSON object per line in each direction. A connection may carry several request and reply pairs.
 
 | Request | Reply |
 |---|---|
 | `{"v":1,"op":"challenge"}` | `{"v":1,"ok":true,"nonce":"<base64 of 32 random bytes>","expiresIn":60}` |
 | `{"v":1,"op":"login","cert":"<base64 DER>","nonce":"<base64>","signature":"<base64>"}` | `{"v":1,"ok":true,"name":"","username":"","clinic":"","cardId":""}` or `{"v":1,"ok":false,"reason":"<reason>"}` |
 
+**Verifier (`VerifierService`, Data Center side).**
 - The signed message is the 32 raw nonce bytes; EM is computed over SHA-256 of those bytes (section 7.4, item 9).
 - Nonces are kept in memory, valid for 60 seconds and single-use: any login attempt consumes its nonce, whatever the outcome.
 - Login checks, in order, each with its reason code: request well-formed (`malformed`); nonce known (`unknown_nonce`) and not expired (`expired_nonce`); certificate issued by our root and within its validity period (`cert_not_trusted`); a record exists for the certificate's card ID (`unknown_card`) and has status `active` (`card_not_active`); signature valid (`bad_signature`).
-- Every request and its outcome is logged.
-- `cams_core`: `proto` (framing, message types) and `verifier` (`VerifierService` over `QTcpServer`).
-- `cams_cardtool`: `serve` and `login`. `login` does, in one transaction: SELECT, GET DATA certificate, challenge request, VERIFY, SIGN, login request; it prints the reply and exits 0 only if `ok` is true.
-- `cams_datacenter`: the verifier starts with the window, on 0.0.0.0 port 5050. A Verifier group shows listening status and a count of successful and refused logins; attempts appear in the log pane.
-- Tests added: `VerifierService` with a software key and a test root, covering success and every refusal reason; one loopback test over a real socket on 127.0.0.1.
+- Every request and its outcome is logged to `datacenter.log`.
+- `cams_cardtool serve` runs it without the window.
+- `cams_datacenter`: the verifier starts with the window, on 127.0.0.1 port 5050 (both sides run on the same host, so nothing listens on the network). A new Verifier panel shows listening status, counters of successful and refused logins, and each attempt (clinician or reason) as it happens. The existing M3 parts of the window are unchanged.
 
-Done when: tests pass; with the window running, the user's `cams_cardtool login --reader OMNIKEY --pin <PIN>` returns the clinician's name; after the user sets that clinician's record status to `revoked` by hand, the same login is refused with `card_not_active`.
+**Login (`LoginService`, clinician station side).** One call performs one login and returns a result: success with name, username, clinic and card ID, or failure with a reason code and, for a wrong PIN, the tries left.
+1. Connect to the reader. If there is no card: `no_card`.
+2. Begin the transaction, then SELECT.
+3. GET DATA the certificate. If it is absent: `no_certificate`.
+4. Connect to the Data Center (10-second timeout) and request a challenge. If that fails: `datacenter_unreachable`.
+5. VERIFY the PIN supplied by the user. On `63 CX`: `wrong_pin` with X tries left. On `69 83`: `pin_blocked`. Never retry.
+6. SIGN the nonce, then send the login request.
+7. Return the verifier's result; its reason codes pass through unchanged.
 
-### M5: packaging (only when asked)
-`scripts/deploy.ps1`, starting with `Set-StrictMode -Version Latest` and `$ErrorActionPreference = 'Stop'`: build Release, run `windeployqt --release --compiler-runtime` on `cams_datacenter.exe` into `deploy\datacenter`, copy `cams_cardtool.exe` and `libcrypto-3-x64.dll` there. The folder must run on a clean Windows machine after installing the included Visual C++ runtime.
+Any other card failure: `card_error`, including the status word. Log every attempt to `station.log`.
+
+**Program.** `cams_station_cli` (section 10.2).
+
+**Tests added.**
+- `VerifierService` with a software key and a test root, covering success and every refusal reason.
+- One loopback test over a real socket on 127.0.0.1.
+
+**Done when:**
+- tests pass
+- with the Data Center window running and an issued card in the Lenovo reader, the user's `cams_station_cli login --reader Lenovo --pin <PIN>` succeeds and prints the clinician
+- after the user sets that clinician's record status to `revoked` by hand, the same login fails with `card_not_active`
+
+### M5: the clinician login window (`cams_station`)
+- **Main window**, titled `CAMS Clinician Login (demo)`:
+  - a reader choice, preselecting the reader whose name contains `Lenovo`
+  - a Data Center address field, default `127.0.0.1:5050`
+  - a large status line, `Insert your clinician card`
+- **Card monitoring:** watch the selected reader for card insertion and removal (`SCardGetStatusChange` on a worker thread).
+- **When a card is inserted:** open a modal PIN dialog with the label `Enter your card PIN`, a masked text box accepting 6 to 8 digits, and OK and Cancel buttons.
+  - OK runs `LoginService` through QtConcurrent while showing a busy indicator.
+  - Cancel returns to waiting; no attempt is made.
+- **Result, as a modal dialog:**
+  - Success: green background, the text exactly `Successfully logged in`, the clinician's name below it.
+  - Failure: red background, the text exactly `Failed login Attempt`, with a plain-language reason below it:
+
+  | Reason code | Text shown |
+  |---|---|
+  | `wrong_pin` | Wrong PIN. X tries left. |
+  | `pin_blocked` | This card's PIN is blocked. |
+  | `card_not_active` | This card has been revoked. |
+  | `unknown_card` | This card is not registered. |
+  | `cert_not_trusted` | This card was not issued by CAMS. |
+  | `no_certificate` | This card has not been issued. |
+  | `datacenter_unreachable` | The Data Center could not be reached. |
+  | any other | The login could not be completed. |
+- **After a failed attempt,** the next attempt starts only after the card is removed and inserted again. Nothing ever re-prompts for the PIN automatically.
+- **Logged-in state:** the status line shows `Logged in: <name>`. When the card is removed while logged in, show a modal dialog `Clinician logged out` and return to `Insert your clinician card`.
+- Every attempt and logout is logged to `station.log`.
+
+**Done when:** with the Data Center window running:
+- inserting an issued card and entering its PIN shows the green dialog
+- a revoked record, a closed Data Center, and an unissued card each show the red dialog with the right reason
+- removing the card after a successful login shows `Clinician logged out`
 
 ## 13. Code conventions
 - C++20, namespace `cams`, `using Bytes = std::vector<std::uint8_t>`.
