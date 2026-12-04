@@ -196,54 +196,9 @@ The complete proposal is in
 > mini-PC in the clinic authenticates them locally and syncs with our datacenter, so an Internet outage
 > does not stop the clinic. C++ throughout.
 
-```mermaid
-flowchart LR
-    subgraph CLINIC["THE CLINIC"]
-        direction LR
-        subgraph WS["Clinician workstation (not domain-joined)"]
-            direction TB
-            C1["HID Crescendo 4000 card<br/>PIN, key pair, our certificate"] --> C2["HID OMNIKEY 3121<br/>contact reader, CCID"]
-            C2 --> C3["CAMS agent<br/>background service, plain C++"]
-            C3 --> C4["CAMS logon tile<br/>Windows credential provider, plain C++"]
-            C4 --> C5["Windows signs the clinician in<br/>(OPEN: local account vs. domain session)"]
-            C6["Status window (Qt)<br/>shift and card state"]
-            C7["Pull the card out: the session locks"]
-        end
-        subgraph SRV["CAMS server: our mini-PC, Infineon discrete TPM"]
-            direction TB
-            S1["Front door<br/>gRPC over mutual TLS"]
-            S2["Card checker<br/>local copy of the chain"]
-            S3["Shift assignment<br/>card bound to a clinician for 4 to 8 h"]
-            S4["Policy<br/>from directory groups"]
-            S5[("Credential vault<br/>SQLite + SQLCipher, key in TPM")]
-            S6["Sync agent"]
-            S7["Audit trail<br/>chained, buffered offline"]
-            S8["Key custody<br/>keys sealed in TPM"]
-            S9["Directory reader<br/>LDAP, read only"]
-            S10["Offline limit<br/>(OPEN)"]
-        end
-        DCTRL["Clinic Domain Controller<br/>theirs, untouched"]
-        REG["Regular domain-joined workstations<br/>nothing of ours"]
-        C3 -- "clinic LAN" --> S1
-        S9 -- "LDAP read only" --> DCTRL
-        REG --> DCTRL
-    end
-    subgraph DCN["OUR DATACENTER: Windows Server 2025, TPM root of trust"]
-        direction TB
-        subgraph CEN["Central service, C++"]
-            D1["Card and revocation registry"]
-            D2[("Master credential vault<br/>SQLCipher, key in server TPM")]
-            D3["Sync endpoint<br/>never in the sign-in path"]
-            D4["Central audit<br/>verifies each clinic's chain"]
-        end
-        subgraph ISS["Card issuance: offline"]
-            I1["Card preparation<br/>on-card key pair, cert, clinic, PIN"]
-            I2["Certificate root<br/>key never leaves TPM / HSM"]
-        end
-    end
-    S6 -- "sync over FortiGate IPsec site-to-site" --> D3
-    ISS -. "cards carried to the clinic by hand" .-> C1
-```
+[![CAMS Proof of Concept - Architecture A: a CAMS server in every clinic](ARCHITECTURE/cams_poc_architecture_a.png)](ARCHITECTURE/cams_poc_architecture_a.pdf)
+
+<sub>The architecture diagram exactly as in the PDF, rendered to PNG. Click it to open the PDF.</sub>
 
 ### 4.1 Components of Architecture A
 
@@ -719,7 +674,8 @@ CAMS_System_PocB/
 ├── CMakeLists.txt                     top-level build
 ├── CMakePresets.json                  msvc configure preset; debug / release build presets; release test preset
 ├── ARCHITECTURE/
-│   └── cams_poc_architecture_a.pdf    full target architecture (Architecture A)
+│   ├── cams_poc_architecture_a.pdf    full target architecture (Architecture A)
+│   └── cams_poc_architecture_a.png    the same diagram rendered for the README
 ├── __DOCS__/
 │   └── CAMS-Demo-Guide-v3.0.docx      architecture, toolchain and setup guide for this PoC
 ├── libs/cams_core/                    static library shared by all programs
