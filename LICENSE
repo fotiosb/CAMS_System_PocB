@@ -1,0 +1,65 @@
+CAMS System - PoC B
+Copyright (c) 2026 Voyager Systems. All rights reserved.
+
+PROPRIETARY AND CONFIDENTIAL SOFTWARE LICENSE
+
+1. Ownership
+   This repository and everything in it, including source code, object code,
+   build scripts, documentation, architecture diagrams and other materials
+   (together, the "Software"), are the property of Voyager Systems and are
+   protected by copyright and other intellectual-property laws. All rights not
+   expressly granted in this license are reserved.
+
+2. Viewing only
+   The Software is made visible in a publicly accessible repository solely so
+   that it can be reviewed. Being able to view, browse or download the Software
+   does not grant any license to it, and publication does not place it in the
+   public domain or under any open-source license.
+
+3. Restrictions
+   Unless Voyager Systems has given prior written permission, you may not:
+   a. use, run, copy, reproduce or install the Software, in whole or in part;
+   b. modify, adapt, translate or create derivative works of the Software;
+   c. distribute, publish, sublicense, sell, lease, lend or otherwise make the
+      Software available to any third party;
+   d. use the Software, or any part of it, in any product or service, whether
+      commercial or not;
+   e. reverse engineer, decompile or disassemble any binary form of the
+      Software, except to the extent that applicable law expressly permits
+      this despite this restriction; or
+   f. remove or alter any copyright, proprietary or license notice.
+
+4. Permission
+   Requests for permission to use the Software must be made in writing to
+   Voyager Systems. Any permission granted applies only on the terms stated in
+   that written grant.
+
+5. Third-party components
+   The Software uses third-party components that are licensed separately by
+   their owners and are not covered by this license, including:
+   - Qt 6 base modules (Core, Gui, Widgets, Concurrent, Network), licensed
+     under the GNU Lesser General Public License v3 and dynamically linked;
+   - OpenSSL 3.5 (libcrypto), licensed under the Apache License 2.0;
+   - the Windows SDK PC/SC library (winscard), licensed by Microsoft;
+   - PivApplet, the smart-card applet the Software interoperates with, which
+     is licensed by its authors and is not part of this repository.
+   Nothing in this license restricts any right you have under those licenses
+   in respect of those components.
+
+6. No warranty
+   THE SOFTWARE IS A PROOF-OF-CONCEPT DEMONSTRATOR. IT IS PROVIDED "AS IS",
+   WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+   TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE,
+   SECURITY AND NON-INFRINGEMENT. IT IS NOT INTENDED FOR CLINICAL, MEDICAL OR
+   PRODUCTION USE.
+
+7. Limitation of liability
+   TO THE MAXIMUM EXTENT PERMITTED BY LAW, IN NO EVENT SHALL VOYAGER SYSTEMS OR
+   ANY CONTRIBUTOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+   IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+   CONNECTION WITH THE SOFTWARE OR ANY USE OF OR OTHER DEALINGS IN IT.
+
+8. Termination
+   Any use of the Software in breach of this license is unauthorized and ends
+   automatically any permission that may have been granted. On termination you
+   must stop all use of the Software and destroy every copy in your possession.

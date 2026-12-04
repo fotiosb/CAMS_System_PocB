@@ -10,6 +10,7 @@
 ![OpenSSL](https://img.shields.io/badge/OpenSSL-3.5%20libcrypto-721412)
 ![Standard](https://img.shields.io/badge/PIV-NIST%20SP%20800--73--4-555555)
 ![Tests](https://img.shields.io/badge/tests-106%20passing-brightgreen)
+![License](https://img.shields.io/badge/license-proprietary-red)
 
 ---
 
@@ -33,6 +34,7 @@
 16. [Project history](#16-project-history)
 17. [From PoC B to Architecture A: roadmap](#17-from-poc-b-to-architecture-a-roadmap)
 18. [Documents in this repository](#18-documents-in-this-repository)
+19. [License](#19-license)
 
 ---
 
@@ -670,6 +672,7 @@ failure never aborts an operation. Every APDU is logged as header, Lc and SW, wi
 ```
 CAMS_System_PocB/
 ├── README.md                          this document
+├── LICENSE                            proprietary license (Voyager Systems)
 ├── CLAUDE.md                          engineering brief v3.1 (requirements, milestones, rules)
 ├── CMakeLists.txt                     top-level build
 ├── CMakePresets.json                  msvc configure preset; debug / release build presets; release test preset
@@ -736,6 +739,20 @@ A suggested order, reusing as much of PoC B as possible:
 | [`ARCHITECTURE/cams_poc_architecture_a.pdf`](ARCHITECTURE/cams_poc_architecture_a.pdf) | **Architecture A**, the complete target architecture proposal: a CAMS server in every clinic, synced with our datacenter |
 | [`__DOCS__/CAMS-Demo-Guide-v3.0.docx`](__DOCS__/CAMS-Demo-Guide-v3.0.docx) | **CAMS PoC v0.1 guide**: background, architecture, under-the-hood walkthrough, toolchain, environment setup, build, configuration, demo script and known limitations, with screenshots |
 | [`CLAUDE.md`](CLAUDE.md) | Engineering brief v3.1: the exact PIV/ISO 7816 reference, cryptographic profile, file formats, CLI contracts and milestone acceptance criteria this code was built to |
+
+---
+
+## 19. License
+
+Copyright (c) 2026 Voyager Systems. All rights reserved.
+
+This is **proprietary software**. The repository is public so that the work can be reviewed, but no
+right to use, copy, modify or distribute it is granted without prior written permission from
+Voyager Systems. See [`LICENSE`](LICENSE) for the full terms.
+
+Third-party components keep their own licenses: Qt 6 base modules (LGPL v3, dynamically linked),
+OpenSSL 3.5 libcrypto (Apache 2.0) and the Windows SDK. PivApplet, the card applet the software talks
+to, is licensed by its authors and is not part of this repository.
 
 ---
 
